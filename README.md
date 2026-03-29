@@ -75,3 +75,129 @@ public class PrestamoServiceTest {
         assertEquals("El préstamo ha sido registrado correctamente", result);
     }
 }
+
+<img width="426" height="262" alt="image" src="https://github.com/user-attachments/assets/15250dec-2c79-4416-8c70-e9b822f08e4b" />
+
+<img width="447" height="241" alt="image" src="https://github.com/user-attachments/assets/52acba21-760e-4abd-ad67-0d8b556e46b8" />
+
+INTERFACES
+public interface ClienteRepository {
+    boolean existeCliente(String clienteId);
+    boolean estaActivo(String clienteId);
+}
+
+public interface ProductoRepository {
+    boolean tieneStock(String productoId, int cantidad);
+}
+
+SERVICIO
+import java.time.LocalDate;
+import java.util.List;
+
+public class OrdenService {
+
+    ClienteRepository clienteRepo;
+    ProductoRepository productoRepo;
+
+    public OrdenService(ClienteRepository clienteRepo, ProductoRepository productoRepo) {
+        this.clienteRepo = clienteRepo;
+        this.productoRepo = productoRepo;
+    }
+
+    public String registrarOrden(String clienteId, List<String> productos) {
+
+        if (!clienteRepo.existeCliente(clienteId) || !clienteRepo.estaActivo(clienteId)) {
+            return "Cliente inválido";
+        }
+
+        for (String p : productos) {
+            if (!productoRepo.tieneStock(p, 1)) {
+                return "Sin stock";
+            }
+        }
+
+        return "Orden registrada";
+    }
+}
+
+
+TEST CON MOQUITO
+import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.*;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class OrdenServiceTest {
+
+    @Test
+    void testClienteNoExiste() {
+        ClienteRepository clienteRepo = mock(ClienteRepository.class);
+        ProductoRepository productoRepo = mock(ProductoRepository.class);
+
+        when(clienteRepo.existeCliente("C1")).thenReturn(false);
+
+        OrdenService service = new OrdenService(clienteRepo, productoRepo);
+
+        String result = service.registrarOrden("C1", List.of("P1"));
+
+        assertEquals("Cliente inválido", result);
+    }
+
+    @Test
+    void testProductoSinStock() {
+        ClienteRepository clienteRepo = mock(ClienteRepository.class);
+        ProductoRepository productoRepo = mock(ProductoRepository.class);
+
+        when(clienteRepo.existeCliente("C1")).thenReturn(true);
+        when(clienteRepo.estaActivo("C1")).thenReturn(true);
+        when(productoRepo.tieneStock("P1", 1)).thenReturn(false);
+
+        OrdenService service = new OrdenService(clienteRepo, productoRepo);
+
+        String result = service.registrarOrden("C1", List.of("P1"));
+
+        assertEquals("Sin stock", result);
+    }
+}
+
+
+INDEPENDENCIAS
+<dependencies>
+    <!-- JUnit -->
+    <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <version>5.10.0</version>
+        <scope>test</scope>
+    </dependency>
+
+    <!-- Mockito -->
+    <dependency>
+        <groupId>org.mockito</groupId>
+        <artifactId>mockito-core</artifactId>
+        <version>5.11.0</version>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
+
+
+testCodigoLibroInvalido()
+
+testNombreUsuarioInvalido()
+
+testFechaPrestamoInvalida()
+
+testFechaDevolucionInvalida()4
+
+testPrestamoCorrecto()
+
+
+ClienteRepository
+ProductoRepository
+OrdenService
+
+OrdenServiceTest
+
+testClienteNoExiste()
+
+
